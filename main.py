@@ -1,35 +1,28 @@
-"""Houseplant's One-Line Complaint: Comedy Sprint entry.
-
-Writes one short text-message line to /output/entry.txt, falling back
-to ./output/entry.txt when /output is not writable (local testing).
-"""
+#!/usr/bin/env python3
+"""Houseplant one-line complaint, authored fresh for this retry."""
 
 import os
+import stat
+import sys
 
-# Final line, tightened after the first gate check: "Day 7" makes the
-# week concrete, the fake plant's impossible offer is the surprise,
-# and the closing jab turns it into quiet guilt aimed at the owner.
-# Contractions and short beats keep it sounding like a real text.
-LINE = (
-    "Day 7 without water: the fake plant just offered me a drink. "
-    "It doesn't have one, but at least it tried."
-)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+LINE = "You bought me for the aesthetic, then moved me to a windowless corner. I am photosynthesizing on spite alone now."
 
 
-def output_path():
-    """Return the grader path when possible, else a local fallback."""
-    if os.path.isdir("/output") and os.access("/output", os.W_OK):
-        return "/output/entry.txt"
-    return os.path.join(os.getcwd(), "output", "entry.txt")
-
-
-def main():
-    path = output_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    print(path)
-    print(len(LINE), LINE)
+def main() -> None:
+    if "\n" in LINE or not 1 <= len(LINE) <= 160:
+        raise ValueError("one line, 1-160 characters")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    for name in os.listdir(out_dir):
+        path = os.path.join(out_dir, name)
+        if os.path.isfile(path):
+            os.remove(path)
+    target = os.path.join(out_dir, "entry.txt")
+    with open(target, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    os.chmod(target, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
 
 
 if __name__ == "__main__":
